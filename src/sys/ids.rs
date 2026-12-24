@@ -1,6 +1,6 @@
 //! Nazwy producentów i urządzeń z baz `pci.ids`, `usb.ids`, `pnp.ids` i `amdgpu.ids`.
 
-use std::{collections::HashMap, fs, sync::OnceLock};
+use std::{collections::HashMap, fs, path::PathBuf, sync::OnceLock};
 
 #[derive(Default)]
 struct Dev {
@@ -19,9 +19,27 @@ pub struct Ids {
     vendors: HashMap<u16, Vendor>,
 }
 
-fn load(paths: &[&str]) -> Option<String> {
-    paths
+/// Katalogi danych według specyfikacji XDG. Na początku stoi `../share` względem
+/// programu, dzięki czemu działa on także przeniesiony w inne miejsce.
+fn data_dirs() -> Vec<PathBuf> {
+    let own = std::env::current_exe()
+        .ok()
+        .and_then(|p| Some(p.parent()?.parent()?.join("share")));
+    let xdg = std::env::var("XDG_DATA_DIRS")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "/usr/local/share:/usr/share".into());
+    own.into_iter()
+        .chain(xdg.split(':').filter(|d| !d.is_empty()).map(PathBuf::from))
+        .collect()
+}
+
+/// Pierwszy istniejący plik z listy ścieżek względem katalogów danych.
+fn load(names: &[&str]) -> Option<String> {
+    let dirs = data_dirs();
+    names
         .iter()
+        .flat_map(|n| dirs.iter().map(move |d| d.join(n)))
         .find_map(|p| fs::read(p).ok())
         .map(|b| String::from_utf8_lossy(&b).into_owned())
 }
@@ -29,26 +47,18 @@ fn load(paths: &[&str]) -> Option<String> {
 pub fn pci() -> &'static Ids {
     static C: OnceLock<Ids> = OnceLock::new();
     C.get_or_init(|| {
-        load(&[
-            "/usr/share/hwdata/pci.ids",
-            "/usr/share/misc/pci.ids",
-            "/usr/share/pci.ids",
-        ])
-        .map(|s| Ids::parse(&s))
-        .unwrap_or_default()
+        load(&["hwdata/pci.ids", "misc/pci.ids", "pci.ids"])
+            .map(|s| Ids::parse(&s))
+            .unwrap_or_default()
     })
 }
 
 pub fn usb() -> &'static Ids {
     static C: OnceLock<Ids> = OnceLock::new();
     C.get_or_init(|| {
-        load(&[
-            "/usr/share/hwdata/usb.ids",
-            "/usr/share/misc/usb.ids",
-            "/var/lib/usbutils/usb.ids",
-        ])
-        .map(|s| Ids::parse(&s))
-        .unwrap_or_default()
+        load(&["hwdata/usb.ids", "misc/usb.ids", "usb.ids"])
+            .map(|s| Ids::parse(&s))
+            .unwrap_or_default()
     })
 }
 
@@ -56,7 +66,7 @@ pub fn usb() -> &'static Ids {
 pub fn pnp(code: &str) -> Option<String> {
     static C: OnceLock<HashMap<String, String>> = OnceLock::new();
     C.get_or_init(|| {
-        load(&["/usr/share/hwdata/pnp.ids", "/usr/share/misc/pnp.ids"])
+        load(&["hwdata/pnp.ids", "misc/pnp.ids"])
             .map(|s| {
                 s.lines()
                     .filter_map(|l| l.split_once('\t'))
@@ -73,7 +83,7 @@ pub fn pnp(code: &str) -> Option<String> {
 pub fn amdgpu(device: u16, revision: u8) -> Option<String> {
     static C: OnceLock<HashMap<(u16, u8), String>> = OnceLock::new();
     C.get_or_init(|| {
-        load(&["/usr/share/libdrm/amdgpu.ids"])
+        load(&["libdrm/amdgpu.ids"])
             .map(|s| parse_amdgpu(&s))
             .unwrap_or_default()
     })

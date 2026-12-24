@@ -25,6 +25,17 @@ Zrzuty pokazują dane testowe z `make demo`, a nie prawdziwy komputer.
 
 Wersja 0.1.0 przeszła testy na danych testowych i w maszynie wirtualnej. Na fizycznym sprzęcie nie była jeszcze sprawdzana. Jeśli coś się nie zgadza, załącz do zgłoszenia wynik `sprzecior --report`.
 
+## Pobieranie
+
+Najprościej pobrać [AppImage z ostatniego wydania](https://github.com/Jarogniew13k/Sprzecior/releases/latest), nadać mu prawo do uruchamiania i otworzyć:
+
+```sh
+chmod +x Sprzecior-*.AppImage
+./Sprzecior-*.AppImage
+```
+
+Plik zawiera wszystkie zależności i działa niezależnie od dystrybucji (x86_64). Reszta tego dokumentu dotyczy kompilacji ze źródeł.
+
 ## Wymagania
 
 - Linux z GTK 4.12+ i libadwaita 1.5+ (Ubuntu 24.04, Debian 13, Fedora 40 lub nowsze, Arch)
@@ -98,6 +109,7 @@ Program pokazuje to, co udostępnia jądro. Gdy czegoś brakuje:
 - `src/ui/`: strony i widżety
 - `src/report.rs`: raport tekstowy
 - `tools/demo-sysroot.py`: generator danych testowych
+- `packaging/appimage/`: budowanie AppImage w formie [AnyLinux](https://github.com/pkgforge-dev/Anylinux-AppImages); wypchnięcie tagu `v*` publikuje wydanie
 
 Testy: `cargo test`.
 

@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use std::{
     fs,
     io::{BufRead, BufReader, Write},
-    path::Path,
+    path::{Path, PathBuf},
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -40,6 +40,9 @@ enum Reply {
 }
 
 type Res = Result<Value, String>;
+
+/// Powitanie wysyłane po uruchomieniu pomocnika.
+const READY: &str = "ready";
 
 // ---------------------------------------------------------------- strona root
 
@@ -73,17 +76,26 @@ fn write(p: impl AsRef<Path>, v: &str) -> Result<(), String> {
     fs::write(&p, v).map_err(|e| format!("{}: {e}", p.as_ref().display()))
 }
 
-fn smartctl(disk: &str, extra: &[&str]) -> Result<Value, String> {
-    let bin = [
+/// `smartctl` dołączony obok programu, a w dalszej kolejności systemowy.
+/// Zmiennej PATH celowo nie używamy, bo działamy tu jako root.
+fn find_smartctl() -> Option<PathBuf> {
+    let own = std::env::current_exe()
+        .ok()
+        .and_then(|p| Some(p.parent()?.join("smartctl")));
+    let system = [
         "/usr/sbin/smartctl",
         "/usr/bin/smartctl",
         "/sbin/smartctl",
         "/usr/local/sbin/smartctl",
         "/run/current-system/sw/bin/smartctl",
-    ]
-    .into_iter()
-    .find(|p| Path::new(p).exists())
-    .ok_or("Brak programu smartctl. Zainstaluj pakiet smartmontools.")?;
+    ];
+    own.into_iter()
+        .chain(system.iter().map(PathBuf::from))
+        .find(|p| p.exists())
+}
+
+fn smartctl(disk: &str, extra: &[&str]) -> Result<Value, String> {
+    let bin = find_smartctl().ok_or("Brak programu smartctl. Zainstaluj pakiet smartmontools.")?;
     let out = Command::new(bin)
         .args(["-j", "-x"])
         .args(extra)
@@ -203,7 +215,7 @@ pub fn main() -> i32 {
             .and_then(|_| out.flush())
             .is_ok()
     };
-    if !say(Reply::Ok(json!("ready"))) {
+    if !say(Reply::Ok(json!(READY))) {
         return 1;
     }
     for line in std::io::stdin().lock().lines() {
@@ -244,6 +256,22 @@ impl Conn {
         }
     }
 
+    /// Czeka na powitanie, pomijając to, co wcześniej wypisze program startowy.
+    fn wait_ready(&mut self) -> Result<(), String> {
+        for _ in 0..200 {
+            let mut l = String::new();
+            match self.stdout.read_line(&mut l) {
+                Ok(n) if n > 0 => {
+                    if matches!(serde_json::from_str(&l), Ok(Reply::Ok(v)) if v == READY) {
+                        return Ok(());
+                    }
+                }
+                _ => break,
+            }
+        }
+        Err("Nie udało się uruchomić pomocnika".into())
+    }
+
     fn request(&mut self, r: &Request) -> Res {
         let s = serde_json::to_string(r).map_err(|e| e.to_string())?;
         writeln!(self.stdin, "{s}")
@@ -258,6 +286,17 @@ enum State {
     Process(Conn),
     /// Dane testowe lub program uruchomiony od razu jako root.
     InProcess,
+}
+
+/// Program uruchamiany przez `pkexec`, zwykle on sam.
+///
+/// Pakiety montowane w przestrzeni użytkownika (FUSE) są niewidoczne dla
+/// roota, więc mogą wskazać w `SPRZECIOR_HELPER` plik, który root otworzy.
+fn helper_program() -> Result<PathBuf, String> {
+    match std::env::var_os("SPRZECIOR_HELPER").map(PathBuf::from) {
+        Some(p) if p.is_absolute() => Ok(p),
+        _ => std::env::current_exe().map_err(|e| e.to_string()),
+    }
 }
 
 /// Połączenie z pomocnikiem, bezpieczne do użycia z wielu wątków.
@@ -295,7 +334,7 @@ impl Client {
             self.unlocked.store(true, Ordering::Relaxed);
             return Ok(());
         }
-        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let exe = helper_program()?;
         let mut child = Command::new("pkexec")
             .arg(exe)
             .arg("--helper")
@@ -311,7 +350,7 @@ impl Client {
             stdin,
             stdout: BufReader::new(stdout),
         };
-        match c.read() {
+        match c.wait_ready() {
             Ok(_) => {
                 *st = State::Process(c);
                 self.unlocked.store(true, Ordering::Relaxed);

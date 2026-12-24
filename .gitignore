@@ -1,1 +1,6 @@
 target/
+packaging/appimage/dist/
+packaging/appimage/AppDir/*
+!packaging/appimage/AppDir/bin/
+packaging/appimage/AppDir/bin/*
+!packaging/appimage/AppDir/bin/00-helper.hook

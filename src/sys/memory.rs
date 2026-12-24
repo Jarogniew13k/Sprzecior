@@ -64,9 +64,8 @@ fn iso_date(s: String) -> String {
 
 pub fn collect(root: &Root) -> BoardInfo {
     let mem = meminfo(root);
-    let os = ["/etc/os-release", "/usr/lib/os-release"]
-        .iter()
-        .find_map(|p| root.read(p))
+    let os = root
+        .read("/etc/os-release")
         .and_then(|s| {
             s.lines()
                 .find_map(|l| l.strip_prefix("PRETTY_NAME="))

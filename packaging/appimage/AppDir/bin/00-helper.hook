@@ -1,0 +1,15 @@
+#!/bin/sh
+
+# Pomocnik z uprawnieniami administratora („Odblokuj” w programie).
+#
+# Root nie widzi AppImage zamontowanego przez użytkownika, dlatego program
+# dostaje ścieżkę do całego pliku i to jego uruchamia przez pkexec.
+if [ -n "$APPIMAGE" ]; then
+	export SPRZECIOR_HELPER="$APPIMAGE"
+fi
+
+# Root ma dostać tylko pomocnika: bez aktualizacji i pozostałych hooków,
+# które podmieniałyby użytkownikowi dowiązania w /tmp.
+if [ "$1" = '--helper' ]; then
+	exec "$APPDIR"/bin/sprzecior --helper
+fi

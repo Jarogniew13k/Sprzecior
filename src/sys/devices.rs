@@ -861,7 +861,6 @@ pub fn candidate_modules(root: &Root, modalias: &str) -> Vec<String> {
     };
     let text = [
         format!("/lib/modules/{rel}/modules.alias"),
-        format!("/usr/lib/modules/{rel}/modules.alias"),
         format!("/run/current-system/kernel-modules/lib/modules/{rel}/modules.alias"),
     ]
     .iter()
