@@ -1,6 +1,7 @@
 name: AppImage
 # Pakowanie według https://github.com/pkgforge-dev/TEMPLATE-AppImage
-# Tag „v*” buduje i publikuje wydanie, pozostałe zdarzenia tylko budują.
+# Wydanie publikuje przycisk „Run workflow” na gałęzi main albo tag „v*”.
+# Zmiany w plikach pakietu tylko budują i testują.
 on:
   push:
     tags: ["v*"]
@@ -35,7 +36,9 @@ jobs:
           path: packaging/appimage/dist
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      startsWith(github.ref, 'refs/tags/v')
+      || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -49,9 +52,4 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --verify-tag --latest \
-            --title "Sprzęcior ${GITHUB_REF_NAME#v}" \
-            --notes-file packaging/RELEASE_NOTES.md \
-            dist/*.AppImage dist/*.AppImage.zsync
+        run: /bin/sh ./packaging/release.sh

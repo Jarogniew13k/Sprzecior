@@ -109,7 +109,7 @@ Program pokazuje to, co udostępnia jądro. Gdy czegoś brakuje:
 - `src/ui/`: strony i widżety
 - `src/report.rs`: raport tekstowy
 - `tools/demo-sysroot.py`: generator danych testowych
-- `packaging/appimage/`: budowanie AppImage w formie [AnyLinux](https://github.com/pkgforge-dev/Anylinux-AppImages); wypchnięcie tagu `v*` publikuje wydanie
+- `packaging/appimage/`: budowanie AppImage w formie [AnyLinux](https://github.com/pkgforge-dev/Anylinux-AppImages); wydanie publikuje przycisk „Run workflow” w zakładce Actions
 
 Testy: `cargo test`.
 

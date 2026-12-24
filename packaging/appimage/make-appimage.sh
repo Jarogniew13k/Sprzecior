@@ -28,3 +28,18 @@ quick-sharun --make-appimage
 
 # Test the app for 12 seconds
 quick-sharun --test ./dist/*.AppImage
+
+# Okno działa, a czy działa „Odblokuj”? Pomocnik musi się przywitać
+# i znaleźć dołączony smartctl, także bez programów z systemu.
+echo "Testing the privileged helper..."
+echo "---------------------------------------------------------------"
+disk=$(ls /sys/block | grep -E '^(sd|nvme|vd)' | head -n 1)
+out=$(printf '{"cmd":"smart","disk":"%s"}\n' "$disk" \
+	| env -i PATH=/usr/bin HOME="$HOME" APPIMAGE_EXTRACT_AND_RUN=1 \
+	  ./dist/"$OUTNAME" --helper)
+echo "$out" | cut -c 1-300
+echo "$out" | head -n 1 | grep -qx '{"ok":"ready"}'
+echo "$out" | grep -q '"smartctl":{'
+
+# Nazwy urządzeń muszą pochodzić z dołączonych baz
+APPIMAGE_EXTRACT_AND_RUN=1 ./dist/"$OUTNAME" --report | tail -n 40
