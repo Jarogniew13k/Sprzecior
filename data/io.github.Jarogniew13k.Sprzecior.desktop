@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Sprzęcior
+GenericName=Informacje o sprzęcie
+Comment=Procesor, karta graficzna, czujniki, stan dysków i menedżer urządzeń
+Exec=sprzecior
+Icon=io.github.Jarogniew13k.Sprzecior
+Terminal=false
+StartupNotify=true
+Categories=GTK;System;Monitor;HardwareSettings;
+Keywords=sprzecior;sprzęt;urządzenia;sterownik;procesor;temperatura;smart;dysk;hardware;device;cpu;gpu;sensors;

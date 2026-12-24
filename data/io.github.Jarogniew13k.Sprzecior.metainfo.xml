@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.Jarogniew13k.Sprzecior</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Sprzęcior</name>
+  <summary>Informacje o sprzęcie, czujniki i menedżer urządzeń</summary>
+  <description>
+    <p>Jedna aplikacja zamiast kilku: szczegóły procesora, płyty głównej, pamięci i kart graficznych, czujniki na żywo, stan dysków S.M.A.R.T. oraz menedżer urządzeń.</p>
+  </description>
+  <launchable type="desktop-id">io.github.Jarogniew13k.Sprzecior.desktop</launchable>
+  <developer id="io.github.jarogniew13k"><name>Jarogniew13k</name></developer>
+  <url type="homepage">https://github.com/Jarogniew13k/Sprzecior</url>
+  <url type="bugtracker">https://github.com/Jarogniew13k/Sprzecior/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.1.0" date="2026-12-24"/></releases>
+</component>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/Jarogniew13k/Sprzecior">
+    <file>style.css</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/sprzecior-overview-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/sprzecior-cpu-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/sprzecior-board-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/sprzecior-gpu-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/sprzecior-sensors-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/sprzecior-devices-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/apps/io.github.Jarogniew13k.Sprzecior.svg">icons/hicolor/scalable/apps/io.github.Jarogniew13k.Sprzecior.svg</file>
+  </gresource>
+</gresources>
