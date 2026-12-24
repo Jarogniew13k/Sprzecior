@@ -2,7 +2,12 @@
 
 use crate::{
     fmt,
-    sys::{ids, smart::Smart, Inventory},
+    sys::{
+        devices::{Device, Status},
+        ids,
+        smart::Smart,
+        Inventory,
+    },
 };
 use std::{collections::HashMap, fmt::Write};
 
@@ -19,6 +24,26 @@ fn opt(o: &mut String, k: &str, v: Option<impl AsRef<str>>) {
     if let Some(v) = v {
         row(o, k, v);
     }
+}
+
+/// Nazwa, producent, adres i sterownik. Puste pola są pomijane.
+fn device_line(d: &Device) -> String {
+    let mut l = d.name.clone();
+    if !d.vendor.is_empty() {
+        let _ = write!(l, " ({})", ids::short_vendor(&d.vendor));
+    }
+    if !d.address.is_empty() {
+        let _ = write!(l, " [{}]", d.address);
+    }
+    match d.status {
+        Status::NoDriver => l.push_str(" BRAK STEROWNIKA"),
+        Status::Disabled => l.push_str(" wyłączone"),
+        _ if !d.drivers.is_empty() => {
+            let _ = write!(l, " {}", d.drivers.join(", "));
+        }
+        _ => {}
+    }
+    l
 }
 
 /// `serials` decyduje, czy w raporcie znajdą się numery seryjne.
@@ -143,13 +168,7 @@ pub fn text(
             last = d.category.label();
             let _ = writeln!(o, "  {last}");
         }
-        let drv = if d.drivers.is_empty() {
-            "brak sterownika".into()
-        } else {
-            d.drivers.join(", ")
-        };
-        let v = ids::short_vendor(&d.vendor);
-        let _ = writeln!(o, "    {} ({v}) [{}] {drv}", d.name, d.address);
+        let _ = writeln!(o, "    {}", device_line(d));
     }
     o
 }
