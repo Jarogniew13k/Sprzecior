@@ -7,5 +7,6 @@ Exec=sprzecior
 Icon=io.github.Jarogniew13k.Sprzecior
 Terminal=false
 StartupNotify=true
+StartupWMClass=io.github.Jarogniew13k.Sprzecior
 Categories=GTK;System;Monitor;HardwareSettings;
 Keywords=sprzecior;sprzęt;urządzenia;sterownik;procesor;temperatura;smart;dysk;hardware;device;cpu;gpu;sensors;
